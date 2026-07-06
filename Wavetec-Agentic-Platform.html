@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wavetec Agentic Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F7F8F6;
+    --paper: #FFFFFF;
+    --ink: #1C1F26;
+    --ink-soft: #4A5058;
+    --ink-faint: #8A9098;
+    --rule: #E4E6E1;
+    --teal: #0F6E56;
+    --teal-soft: #E1F5EE;
+    --amber: #9A5B10;
+    --amber-soft: #FAEEDA;
+    --navy: #10202A;
+    --navy-soft: #1B3542;
+    --sidebar-text: #C9D3D6;
+    --sidebar-text-dim: #6F828A;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  a{ color: var(--teal); }
+  a:focus-visible, button:focus-visible, summary:focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .layout{
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background: var(--navy);
+    color: var(--sidebar-text);
+    padding: 40px 28px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-brand{
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 19px;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-sub{
+    font-size: 12px;
+    color: var(--sidebar-text-dim);
+    margin-bottom: 24px;
+  }
+
+  .meta-block{
+    border-top: 1px solid var(--navy-soft);
+    padding-top: 16px;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--sidebar-text-dim);
+    line-height: 1.9;
+  }
+  .meta-block strong{
+    color: var(--sidebar-text);
+    font-weight: 500;
+  }
+
+  nav.toc{
+    border-top: 1px solid var(--navy-soft);
+    padding-top: 20px;
+  }
+  nav.toc .toc-label{
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sidebar-text-dim);
+    margin-bottom: 12px;
+  }
+  nav.toc ul{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav.toc li{ margin: 0; }
+  nav.toc a{
+    display: block;
+    padding: 7px 10px;
+    margin: 1px 0;
+    border-radius: 6px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 13.5px;
+    border-left: 2px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  nav.toc a .num{
+    font-family: var(--mono);
+    color: var(--sidebar-text-dim);
+    margin-right: 8px;
+    font-size: 12px;
+  }
+  nav.toc a:hover{
+    background: var(--navy-soft);
+    color: #fff;
+  }
+  nav.toc a.active{
+    background: var(--navy-soft);
+    color: #fff;
+    border-left-color: var(--teal);
+  }
+  nav.toc a.active .num{ color: var(--teal); }
+
+  /* ---------- Main content ---------- */
+  main{
+    padding: 64px 64px 120px;
+    max-width: 900px;
+  }
+
+  .doc-title{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 40px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0 0 6px;
+  }
+  .doc-tagline{
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin: 0 0 40px;
+    max-width: 60ch;
+  }
+
+  .status-pill{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 36px;
+  }
+  .status-pill::before{
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    display: inline-block;
+  }
+
+  section.doc-section{
+    position: relative;
+    padding: 48px 0 8px;
+    border-top: 1px solid var(--rule);
+  }
+  section.doc-section:first-of-type{ border-top: none; padding-top: 8px; }
+
+  .section-head{
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+  .section-num{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 42px;
+    color: var(--rule);
+    line-height: 1;
+  }
+  h2{
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  h3{
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--ink);
+    margin: 30px 0 10px;
+  }
+  .subsection{ margin-left: 84px; }
+
+  p{ margin: 0 0 14px; color: var(--ink); max-width: 74ch; }
+  .subsection p, .subsection ul, .subsection ol{ max-width: 70ch; }
+
+  ul, ol{ margin: 0 0 14px; padding-left: 22px; }
+  li{ margin-bottom: 8px; }
+
+  strong{ font-weight: 600; color: var(--ink); }
+
+  code{
+    font-family: var(--mono);
+    background: var(--teal-soft);
+    color: var(--teal);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+
+  /* definitions / data tables */
+  table{
+    width: 100%;
+    max-width: 78ch;
+    border-collapse: collapse;
+    margin: 8px 0 24px;
+    font-size: 14.5px;
+  }
+  thead th{
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 16px 10px 0;
+  }
+  tbody td{
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+  tbody td:first-child{
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+    width: 1%;
+  }
+  tbody tr:last-child td{ border-bottom: none; }
+
+  /* planned-feature callouts in section 7 */
+  .feature-card{
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--teal);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 0 0 14px;
+  }
+  .feature-card strong{ color: var(--teal); }
+
+  .callout-open{
+    background: var(--amber-soft);
+    border-radius: 8px;
+    padding: 18px 22px;
+    color: var(--ink-soft);
+    max-width: 74ch;
+  }
+  .callout-open strong{ color: var(--amber); }
+
+  .summary-block{
+    background: var(--navy);
+    color: var(--sidebar-text);
+    border-radius: 12px;
+    padding: 36px 40px;
+    margin-top: 12px;
+  }
+  .summary-block p{
+    color: var(--sidebar-text);
+    max-width: none;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .summary-block strong{ color: #fff; }
+
+  footer{
+    max-width: 74ch;
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 860px){
+    .layout{ grid-template-columns: 1fr; }
+    .sidebar{ position: relative; height: auto; }
+    main{ padding: 40px 24px 100px; }
+    .section-head{ grid-template-columns: 40px 1fr; gap: 12px; }
+    .section-num{ font-size: 28px; }
+    .subsection{ margin-left: 52px; }
+  }
+
+  @media print{
+    .sidebar{ display: none; }
+    .layout{ grid-template-columns: 1fr; }
+    main{ padding: 0; max-width: none; }
+    .doc-section{ break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">Wavetec Agentic Platform</div>
+    <div class="sidebar-sub">Requirements document</div>
+
+    <div class="meta-block">
+      <div><strong>Version</strong> — 1.0</div>
+      <div><strong>Date</strong> — July 6, 2026</div>
+      <div><strong>Status</strong> — Draft, ready for planning</div>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-label">Contents</div>
+      <ul>
+        <li><a href="#s1"><span class="num">01</span>Introduction</a></li>
+        <li><a href="#s2"><span class="num">02</span>Overall description</a></li>
+        <li><a href="#s3"><span class="num">03</span>What the platform does</a></li>
+        <li><a href="#s4"><span class="num">04</span>How it's built</a></li>
+        <li><a href="#s5"><span class="num">05</span>Data overview</a></li>
+        <li><a href="#s6"><span class="num">06</span>Quality requirements</a></li>
+        <li><a href="#s7"><span class="num">07</span>Planned features</a></li>
+        <li><a href="#s8"><span class="num">08</span>Known open item</a></li>
+        <li><a href="#s9"><span class="num">09</span>Summary</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main>
+    <h1 class="doc-title">Wavetec Agentic Platform</h1>
+    <p class="doc-tagline">The organization's own foundation for configuring, running, and governing AI agents — in plain language, for technical and non-technical readers alike.</p>
+    <div class="status-pill">Draft &middot; ready for planning</div>
+
+    <!-- 1 -->
+    <section class="doc-section" id="s1">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <h2>Introduction</h2>
+      </div>
+
+      <div class="subsection">
+        <h3>1.1 Purpose of this document</h3>
+        <p>This document explains, in plain language, what the Wavetec Agentic Platform is, what it does, who uses it, how it is built, and what it must be able to do before it can be considered done. It is meant to be readable by both technical and non-technical stakeholders — engineers, product managers, and leadership.</p>
+
+        <h3>1.2 What problem this project solves</h3>
+        <p>Today, different teams at Wavetec that want to use AI (large language models) build their own solutions independently. Each team writes its own integration code, manages its own API keys with providers like OpenAI, and has no shared way to track usage, cost, or reliability. This creates duplicated effort, inconsistent security practices, and no central visibility into how AI is being used across the organization.</p>
+        <p>The platform solves this by becoming the <strong>one place</strong> inside Wavetec where AI capability lives. Instead of every team building their own AI integration, they configure an "agent" on this platform once, get a secure key issued to them, and then call the platform's API whenever they need an AI response. The platform handles the LLM provider connection (OpenAI, Anthropic, or Groq), security, logging, and reliability on their behalf.</p>
+
+        <h3>1.3 Scope of the MVP (first version)</h3>
+        <p>The first version (MVP) focuses on proving this model works with a small number of real pilot teams inside the organization. It is intentionally narrow in scope so it can be built, tested, and adopted quickly. A set of additional features — a full analytics dashboard UI, SAML single sign-on, multiple simultaneous servers, detailed interaction tracing, and supervised approval workflows — is already planned for future phases, described in Section 7.</p>
+
+        <h3>1.4 Intended audience</h3>
+        <ul>
+          <li>Wavetec engineering team building the platform</li>
+          <li>Product/engineering leadership reviewing scope</li>
+          <li>Pilot teams who will be the first consumers</li>
+          <li>Anyone at Wavetec evaluating whether to onboard onto the platform in the future</li>
+        </ul>
+
+        <h3>1.5 Definitions</h3>
+        <table>
+          <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Agent</td><td>A configured AI assistant with its own instructions (system prompt), an assigned LLM provider, and optionally its own knowledge base.</td></tr>
+            <tr><td>Department</td><td>An organizational unit inside the platform (e.g. a specific team or project). Owns its own agents, documents, and keys. This is the main privacy/security boundary.</td></tr>
+            <tr><td>Platform key</td><td>A secret credential issued by the platform to a department, used by that department's own software to call the platform's API.</td></tr>
+            <tr><td>Knowledge base (KB)</td><td>A set of uploaded documents (PDF, DOCX) that an agent can search through to answer questions accurately.</td></tr>
+            <tr><td>RAG</td><td>Retrieval-Augmented Generation — searching a knowledge base for relevant text before asking the AI to answer, so answers are grounded in real documents instead of guesses.</td></tr>
+            <tr><td>Trace record</td><td>A permanent log entry created every time an agent is used, recording what was asked, what was answered, how long it took, and what it cost.</td></tr>
+            <tr><td>Audit log</td><td>A permanent log entry created every time an admin makes a change (e.g. issuing a key, publishing an agent).</td></tr>
+            <tr><td>Sandbox mode</td><td>A safe testing mode where an agent's configuration can be tried out without affecting the live, production version other people are using.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="doc-section" id="s2">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <h2>Overall description</h2>
+      </div>
+
+      <div class="subsection">
+        <h3>2.1 Who uses the platform, and how</h3>
+        <p>There are three kinds of people who interact with this system:</p>
+        <p><strong>1. Platform administrators</strong> — people who set up departments, create user accounts, issue API keys, upload knowledge base documents, and configure agents. They use an admin web interface.</p>
+        <p><strong>2. Internal employees (end users)</strong> — regular Wavetec employees who simply want to chat with an AI assistant. They open a chat window, pick which agent they want to talk to, and have a conversation. They never see or manage any technical configuration.</p>
+        <p><strong>3. Other internal teams / systems</strong> — teams who want to add AI capability inside their own software. Instead of building their own AI integration, their system calls the platform's API using a key issued to them, and gets back an AI-generated answer.</p>
+
+        <h3>2.2 The two ways the platform is used</h3>
+        <ul>
+          <li><strong>Chat</strong> — an employee talks to an agent directly through a web chat interface, for tasks like testing a knowledge base or getting quick help.</li>
+          <li><strong>API</strong> — another internal system sends a request to the platform's API programmatically and receives a structured response back, without any human in the loop.</li>
+        </ul>
+
+        <h3>2.3 What the platform owns and runs</h3>
+        <p>Everything runs on infrastructure Wavetec controls directly — no reliance on third-party platforms except the underlying AI providers themselves (OpenAI, Anthropic). This means:</p>
+        <ul>
+          <li>The web server, database, and file storage all run in Docker containers on Wavetec's own server (EC2).</li>
+          <li>No customer or company data is sent anywhere except directly to the chosen AI provider for the purpose of generating a response.</li>
+        </ul>
+
+        <h3>2.4 Assumptions made for this first version</h3>
+        <ul>
+          <li>Employees already have Wavetec accounts; the platform does not need to invent a new company-wide login system yet. A simple email/password login is used for now.</li>
+          <li>Only one server is needed at pilot scale — no need to handle massive simultaneous traffic yet.</li>
+          <li>File uploads are capped at 50 MB per document for now.</li>
+          <li>A small number of pilot teams are the first real users; the design anticipates more teams joining later, but only the initial pilot teams are required to be live for MVP success.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="doc-section" id="s3">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <h2>What the platform does</h2>
+      </div>
+
+      <div class="subsection">
+        <p>This section describes required behavior in plain terms. Each item traces back to a formal requirement in the underlying specification.</p>
+
+        <h3>3.1 Managing departments</h3>
+        <ul>
+          <li>An admin can create, view, and edit departments (e.g., add a specific team as a department).</li>
+          <li>Each department is a strict boundary: nothing that belongs to one department (its documents, agents, or conversation history) is ever visible to another department.</li>
+        </ul>
+
+        <h3>3.2 Managing users and roles</h3>
+        <ul>
+          <li>There are two roles: <strong>platform admin</strong> (full control over everything) and <strong>department user</strong> (can chat with their department's live agents, nothing else).</li>
+          <li>Admins can create, view, and deactivate user accounts.</li>
+        </ul>
+
+        <h3>3.3 Managing API keys</h3>
+        <ul>
+          <li>An admin can issue a key for a department, with a chosen rate limit (how many requests it's allowed per minute, and optionally a daily cap).</li>
+          <li>The full key is shown to the admin <strong>only once</strong>, at the moment it's created. After that, it can never be viewed again — only its first few characters are shown for identification. This is a standard, secure practice: if the key is lost, a new one must be issued.</li>
+          <li>Keys can be revoked (turned off) immediately at any time.</li>
+          <li>If a revoked or invalid key is used to call the API, the request is rejected.</li>
+        </ul>
+
+        <h3>3.4 Managing the knowledge base</h3>
+        <ul>
+          <li>An admin can upload PDF or DOCX documents to a department's knowledge base.</li>
+          <li>Uploaded documents go through a short processing step (reading the text, breaking it into small chunks, and turning it into a searchable form) before they're usable — this typically takes well under 5 minutes.</li>
+          <li>If a document fails to process (e.g. it's corrupted), it's clearly marked as failed with an explanation, and it does not disrupt anything else in that department's knowledge base.</li>
+          <li>Documents in one department's knowledge base can never be seen or searched by another department's agent.</li>
+        </ul>
+
+        <h3>3.5 Managing agents</h3>
+        <ul>
+          <li>An admin can create an agent, choose whether it uses a knowledge base or not, write its instructions (its "system prompt"), and choose which AI provider it uses — OpenAI, Anthropic, or Groq — with an optional backup provider in case the first one is unavailable.</li>
+          <li>New agents start in <strong>draft</strong> status. Before going live, they can be tested safely in <strong>sandbox</strong> mode — this lets the admin have real conversations with the draft version without any other employee or system being affected.</li>
+          <li>Once ready, the admin publishes the agent, making it <strong>live</strong> and available to employees and integrated teams.</li>
+          <li>Every time the agent's instructions are changed, the previous version is kept, not overwritten. If a new version turns out to be worse, the admin can roll back to any earlier version instantly.</li>
+        </ul>
+
+        <h3>3.6 The core integration: calling an agent programmatically</h3>
+        <ul>
+          <li>Any team with a valid platform key can send a message to one of their department's agents and get a reply back, in a simple, predictable format.</li>
+          <li>The response includes not just the AI's answer, but also useful metadata: how long it took, how many "tokens" (units of text) were used, and which AI provider actually answered.</li>
+          <li>A key from one department can never be used to call an agent belonging to a different department — this is checked on every single request.</li>
+          <li>If a team sends too many requests too quickly, they're told to slow down (rather than the system silently failing or overloading).</li>
+          <li>If every configured AI provider is temporarily unreachable, the system clearly reports that instead of returning a broken or partial answer.</li>
+        </ul>
+
+        <h3>3.7 The employee chat experience</h3>
+        <ul>
+          <li>An employee opens a simple, clean chat window, picks an agent they're allowed to use, and starts typing.</li>
+          <li>Responses appear progressively, word by word, rather than all at once after a long wait — this makes the experience feel responsive, similar to how ChatGPT or similar tools behave.</li>
+          <li>The agent remembers what was said earlier in the same conversation, so employees don't have to repeat themselves.</li>
+        </ul>
+
+        <h3>3.8 Keeping a complete record of everything</h3>
+        <ul>
+          <li>Every single time an agent is used — whether by an employee in chat or by another system through the API — a permanent record is kept of what was asked, what was answered, how long it took, and an estimate of what it cost. Nothing is left untracked.</li>
+          <li>Every time an admin makes a configuration change (creating a department, issuing a key, publishing an agent, etc.), a separate permanent record is kept of who did what and when.</li>
+          <li>These two kinds of records are never edited or deleted — they are a trustworthy history of everything that happened on the platform.</li>
+          <li><strong>Planned for a later phase:</strong> a detailed tracing view (in the style of tools like LangSmith) that lets an admin drill into any single agent interaction — the exact prompt, the retrieved knowledge base passages, the provider's raw response, and step-by-step timing — feeding directly into the future analytics dashboard described in Section 7.</li>
+        </ul>
+
+        <h3>3.9 Self-service for integrating teams</h3>
+        <ul>
+          <li>Any team wanting to integrate doesn't need to ask the platform team for a manual walkthrough — clear, always-up-to-date API documentation is available directly from the platform itself, describing exactly how to call it.</li>
+        </ul>
+
+        <h3>3.10 Human review for sensitive answers (planned for a later phase)</h3>
+        <ul>
+          <li>For agents whose answers matter a lot — for example, anything that reaches a customer directly, or touches sensitive internal information — a future version of the platform will support a supervised approval step: the AI drafts a response, but a person reviews and approves it before it's actually sent. This is not required for every agent, only ones an admin marks as needing review.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="doc-section" id="s4">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <h2>How it's built</h2>
+      </div>
+
+      <div class="subsection">
+        <h3>4.1 The three layers</h3>
+        <p><strong>Backend (the engine room)</strong> — built in Python using FastAPI (the web framework) and Agno (the library that manages AI agents and talks to LLM providers). This is where all the real work happens: security checks, talking to OpenAI, Anthropic, or Groq, searching the knowledge base, and recording logs.</p>
+        <p><strong>Admin interface</strong> — a web application where platform admins configure everything: departments, users, keys, knowledge base uploads, and agents.</p>
+        <p><strong>Employee chat interface</strong> — a simpler web application, part of the same overall app, where employees just chat with agents they're allowed to use.</p>
+        <p>Both the admin interface and the chat interface are actually the same web application — what a person sees depends on their role (admin vs. regular employee), so there's only one thing to build and maintain, not two.</p>
+
+        <h3>4.2 Where information is stored</h3>
+        <ul>
+          <li><strong>A regular database</strong> (starting with SQLite, a simple file-based database; designed from day one so it can be swapped for PostgreSQL, a more powerful database, later without rewriting anything) stores departments, users, keys, agents, their prompt history, and all the log records.</li>
+          <li><strong>A specialized "vector" database</strong> called LanceDB stores the knowledge base content in a form that lets the AI search it by meaning, not just exact keyword matches. Each department gets its own separate storage table, so there is a hard technical wall between departments' documents, not just a setting that could be misconfigured.</li>
+        </ul>
+
+        <h3>4.3 How a request actually flows through the system</h3>
+        <ol>
+          <li>A team's software (or an employee's browser) sends a message, along with either their login session or their API key.</li>
+          <li>The platform checks that the key or session is valid, active, and allowed to use the requested agent.</li>
+          <li>If the agent uses a knowledge base, the platform searches for relevant document snippets first.</li>
+          <li>The platform sends the instructions, the conversation, and any relevant document snippets to the chosen AI provider (OpenAI, Anthropic, or Groq).</li>
+          <li>If that provider fails to respond, the platform automatically tries the backup provider instead, without the caller needing to know or handle this themselves.</li>
+          <li>The AI's answer is sent back to the caller — either as one complete response, or streamed progressively word-by-word for the chat interface.</li>
+          <li>A permanent record of the entire exchange (question, answer, timing, cost) is saved automatically.</li>
+        </ol>
+
+        <h3>4.4 Where it physically runs</h3>
+        <p>The entire system runs in Docker containers on a single Wavetec-owned server (an AWS EC2 instance), with a reverse proxy (Nginx) directing traffic to the right part of the application. There is no dependency on any third-party hosting platform beyond the raw calls made to OpenAI/Anthropic to generate AI answers.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="doc-section" id="s5">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <h2>Data overview</h2>
+      </div>
+
+      <div class="subsection">
+        <p>In simple terms, the system keeps records of:</p>
+        <table>
+          <thead><tr><th>What</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Departments</td><td>Team or project names</td></tr>
+            <tr><td>Users</td><td>Name, email, whether they're an admin or a regular employee, which department they belong to</td></tr>
+            <tr><td>API keys</td><td>Which department it belongs to, its usage limit, whether it's active or revoked</td></tr>
+            <tr><td>Agents</td><td>Name, instructions (system prompt), which AI provider it uses (OpenAI, Anthropic, or Groq), whether it's in draft/sandbox/live status</td></tr>
+            <tr><td>Prompt history</td><td>Every past version of an agent's instructions, so changes can be undone</td></tr>
+            <tr><td>Knowledge base documents</td><td>Uploaded file name, type, processing status, how many searchable pieces it was broken into</td></tr>
+            <tr><td>Trace records</td><td>Every single AI request/response pair, with timing and cost, permanently kept</td></tr>
+            <tr><td>Audit log</td><td>Every admin action, permanently kept</td></tr>
+          </tbody>
+        </table>
+        <p>Each of these pieces of information (except audit logs, which can relate to any part of the system) belongs to exactly one department, and the system is built so that boundary can never be accidentally crossed.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="doc-section" id="s6">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <h2>Quality requirements</h2>
+      </div>
+
+      <div class="subsection">
+        <h3>6.1 Speed</h3>
+        <ul>
+          <li>A normal AI request/response should complete in under 10 seconds under typical conditions.</li>
+          <li>Uploaded documents (up to 50 MB) should be fully processed and searchable within 5 minutes.</li>
+        </ul>
+
+        <h3>6.2 Reliability and trust</h3>
+        <ul>
+          <li>Every single AI interaction must be logged — nothing should ever happen "off the books."</li>
+          <li>If an AI provider is down, the system should switch to a backup provider automatically, and only show an error if truly nothing is available.</li>
+        </ul>
+
+        <h3>6.3 Security</h3>
+        <ul>
+          <li>Department data must never leak across boundaries — this is treated as the single most important rule in the whole system and is tested explicitly.</li>
+          <li>API keys and passwords are never stored in a form that could be read back out, even by someone with direct database access — only secure, one-way scrambled versions are kept.</li>
+          <li>Every admin action is permanently recorded for accountability.</li>
+        </ul>
+
+        <h3>6.4 Ease of adoption</h3>
+        <ul>
+          <li>A brand-new team should be able to go from "nothing set up" to "successfully making their first AI call" in under 30 minutes, using only the admin interface and the self-service documentation — without needing hands-on help from the platform team.</li>
+        </ul>
+
+        <h3>6.5 Success looks like</h3>
+        <ul>
+          <li>All initial pilot teams actively using the platform via the API within 2 weeks of launch.</li>
+          <li>Zero incidents of one department's data being exposed to another.</li>
+          <li>Every single agent interaction shows up correctly in the logs — 100%, no exceptions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="doc-section" id="s7">
+      <div class="section-head">
+        <div class="section-num">07</div>
+        <h2>Planned features for future phases</h2>
+      </div>
+
+      <div class="subsection">
+        <p>The first version is kept focused so it can be built, tested, and put in front of real teams quickly. The features below are already planned as part of where the platform is going next — they are sequenced for later phases rather than included in this first release:</p>
+
+        <div class="feature-card"><strong>A full visual analytics dashboard.</strong> All the underlying usage data is being collected from day one, so this feature can be turned on without rework. Once built, it will show usage volume, cost per team and per agent, response speed, error rate, how often the knowledge base actually finds useful matches, and how many teams are actively using the platform over time. In the meantime, that same data can be viewed through direct queries or raw logs.</div>
+
+        <div class="feature-card"><strong>Company-wide single sign-on (SAML SSO).</strong> A simple email/password login covers the first release; connecting to Wavetec's existing identity system through SAML SSO is the next step for login.</div>
+
+        <div class="feature-card"><strong>Running on multiple servers at once.</strong> A single server is enough for the pilot's scale. Scaling out to handle much larger traffic is a planned step once usage grows.</div>
+
+        <div class="feature-card"><strong>Automated backups.</strong> A backup and restore approach is planned for both the regular database and the knowledge base's vector storage. Manual snapshots of both cover the first release.</div>
+
+        <div class="feature-card"><strong>Budget alerts and spending caps.</strong> Cost is already tracked per request from day one. Automatically warning a team — or pausing them — when they approach a spending limit is a planned next step.</div>
+
+        <div class="feature-card"><strong>Detailed interaction tracing and supervised approval.</strong> As noted in Sections 3.8 and 3.10, a deeper tracing view (in the style of tools like LangSmith) and a human-review step for sensitive agent responses are both planned features for a future phase.</div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="doc-section" id="s8">
+      <div class="section-head">
+        <div class="section-num">08</div>
+        <h2>Known open item</h2>
+      </div>
+
+      <div class="subsection">
+        <div class="callout-open">
+          <strong>Caught during test-scenario validation, not a live issue:</strong> newly created agents start in "draft" status, but the very first test of a new agent (in sandbox mode) assumes it can be tested immediately. This needs a one-line fix — either the agent should be moved into "sandbox" status before its first test call, or "draft" agents should also be allowed to be tested directly. Minor, easily resolved, and does not affect the overall design.
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="doc-section" id="s9">
+      <div class="section-head">
+        <div class="section-num">09</div>
+        <h2>Summary</h2>
+      </div>
+
+      <div class="subsection" style="margin-left:0;">
+        <div class="summary-block">
+          <p>The Wavetec Agentic Platform turns scattered, one-off AI projects across the organization into a single, secure, centrally managed capability. Teams no longer need to manage their own AI provider accounts or build their own integration — they configure an agent once, get a key, and call a simple API. Employees get a straightforward chat experience. Everything is self-hosted, every interaction is logged, and department data is strictly walled off from other departments. The MVP is scoped tightly around proving this model works with a small set of real pilot teams before expanding further.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Wavetec Agentic Platform — Requirements Document v1.0 — Prepared from spec.md, research.md, data-model.md, api-contracts.md, quickstart.md, plan.md
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // Scroll-spy: highlight the active TOC entry as the reader scrolls
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+    var sections = links.map(function(a){
+      return document.getElementById(a.getAttribute('href').slice(1));
+    });
+
+    function onScroll(){
+      var pos = window.scrollY + 120;
+      var activeIndex = 0;
+      for (var i = 0; i < sections.length; i++){
+        if (sections[i] && sections[i].offsetTop <= pos) activeIndex = i;
+      }
+      links.forEach(function(a, i){
+        a.classList.toggle('active', i === activeIndex);
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+
+</body>
+</html>
